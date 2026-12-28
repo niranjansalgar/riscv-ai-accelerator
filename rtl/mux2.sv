@@ -14,4 +14,5 @@ always_comb begin
         y = a;
     end
 end
+
 endmodule
