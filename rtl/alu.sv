@@ -10,7 +10,8 @@ always_comb begin
     case (op)
         4'b0000 : y = a+b;
         4'b0001 : y = a << b[4:0];
-        
+    //    4'b0001 : y = a << 1;
+
         /*
         We can also do
         y = {31'b0,$signed(a) < $signed(b)};
