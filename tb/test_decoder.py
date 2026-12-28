@@ -1,0 +1,38 @@
+import cocotb
+from cocotb.triggers import Timer
+
+# instruction, text, rs1, rs2 (None = not used), rd, alu_op, use_imm
+CASES = [
+    (0x003102b3, "add x5, x2, x3",      2,  3,    5,  0b0000, 0),
+    (0x40628533, "sub x10, x5, x6",     5,  6,    10, 0b1000, 0),
+    (0x4014d233, "sra x4, x9, x1",      9,  1,    4,  0b1101, 0),
+    (0x01df7fb3, "and x31, x30, x29",   30, 29,   31, 0b0111, 0),
+    (0x00500113, "addi x2, x0, 5",      0,  None, 2,  0b0000, 1),
+    (0xfff34313, "xori x6, x6, -1",     6,  None, 6,  0b0100, 1),
+    (0x00441413, "slli x8, x8, 4",      8,  None, 8,  0b0001, 1),
+    (0x00445413, "srli x8, x8, 4",      8,  None, 8,  0b0101, 1),
+    (0x40445413, "srai x8, x8, 4",      8,  None, 8,  0b1101, 1),
+    (0xfff23193, "sltiu x3, x4, -1",    4,  None, 3,  0b0011, 1),
+    (0xffd28393, "addi x7, x5, -3",     5,  None, 7,  0b0000, 1),
+]
+
+@cocotb.test()
+async def known_instructions(dut):
+    wrong = 0
+    for instr, text, rs1, rs2, rd, op, use_imm in CASES:
+        dut.instr.value = instr
+        await Timer(1, unit="ns")
+        want = dict(rs1=rs1, rs2=rs2, rd=rd, alu_op=op, use_imm=use_imm, reg_write=1, illegal=0)
+        bad = [f"{k}: want {v} got {getattr(dut, k).value}" for k, v in want.items()
+               if v is not None and int(getattr(dut, k).value) != v]
+        wrong += bool(bad)
+        dut._log.info(f"{'WRONG' if bad else 'ok   '} {text:20s} {'; '.join(bad)}")
+    assert wrong == 0, f"{wrong} of {len(CASES)} wrong"
+
+@cocotb.test()
+async def garbage_is_illegal(dut):
+    for instr in (0x00000000, 0xffffffff):
+        dut.instr.value = instr
+        await Timer(1, unit="ns")
+        assert dut.illegal.value == 1, f"{instr:08x} should be illegal"
+        assert dut.reg_write.value == 0, f"{instr:08x} must not write a register"
