@@ -1,0 +1,41 @@
+module decoder
+(
+    input logic [31:0] instr,
+    output logic [4:0] rs1,
+    output logic [4:0] rs2,
+    output logic [4:0] rd,
+    output logic [3:0] alu_op,
+    output logic use_imm,
+    output logic reg_write,
+    output logic illegal
+);
+
+assign rs1 = instr[19:15];
+assign rs2 = instr[24:20];
+assign rd = instr[11:7];
+
+always_comb begin
+    alu_op = 4'b0000;
+    use_imm = 1'b0;
+    reg_write = 1'b0;
+    illegal = 1'b0;
+    case (instr[6:0])
+        7'b0110011 : begin
+            alu_op = {instr[30], instr[14:12]};
+            use_imm = 1'b0;
+            reg_write = 1'b1;
+        end
+        7'b0010011 : begin
+            if(instr[14:12] == 3'b101) begin
+                alu_op = {instr[30], instr[14:12]};
+        end else begin
+                alu_op = {1'b0, instr[14:12]};
+        end
+            use_imm = 1'b1;
+            reg_write = 1'b1;
+        end
+        default : illegal = 1'b1;
+    endcase
+end
+
+endmodule
