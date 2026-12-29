@@ -50,3 +50,10 @@ async def bad_sub_is_illegal(dut):
     await Timer(1, unit="ns")
     assert dut.illegal.value == 1, "bad sub should be illegal"
     assert dut.reg_write.value == 0, "bad sub must not write a register"
+
+@cocotb.test()
+async def bad_slli_is_illegal(dut):
+    dut.instr.value = 0x02441413
+    await Timer(1, unit="ns")
+    assert dut.illegal.value == 1, "bad slli should be illegal"
+    assert dut.reg_write.value == 0, "bad sub must not write a register"

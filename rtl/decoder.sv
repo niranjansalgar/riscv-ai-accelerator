@@ -32,11 +32,15 @@ always_comb begin
         7'b0010011 : begin
             if(instr[14:12] == 3'b101) begin
                 alu_op = {instr[30], instr[14:12]};
-        end else begin
+            end else begin
                 alu_op = {1'b0, instr[14:12]};
-        end
+            end
             use_imm = 1'b1;
             reg_write = 1'b1;
+            if(instr[14:12] == 3'b001 && instr[31:25] != 7'b0000000) begin
+                illegal = 1'b1;
+                reg_write = 1'b0;
+            end
         end
         default : illegal = 1'b1;
     endcase
