@@ -36,3 +36,17 @@ async def garbage_is_illegal(dut):
         await Timer(1, unit="ns")
         assert dut.illegal.value == 1, f"{instr:08x} should be illegal"
         assert dut.reg_write.value == 0, f"{instr:08x} must not write a register"
+
+@cocotb.test()
+async def mul_is_illegal(dut):
+    dut.instr.value = 0x023102b3
+    await Timer(1, unit="ns")
+    assert dut.illegal.value == 1, "should be illegal"
+    assert dut.reg_write.value == 0, "must not write a register"
+
+@cocotb.test()
+async def bad_sub_is_illegal(dut):
+    dut.instr.value = 0x42628533
+    await Timer(1, unit="ns")
+    assert dut.illegal.value == 1, "bad sub should be illegal"
+    assert dut.reg_write.value == 0, "bad sub must not write a register"

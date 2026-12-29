@@ -21,9 +21,13 @@ always_comb begin
     illegal = 1'b0;
     case (instr[6:0])
         7'b0110011 : begin
-            alu_op = {instr[30], instr[14:12]};
-            use_imm = 1'b0;
-            reg_write = 1'b1;
+            if (instr[31:25] == 7'd0 || (instr[31:25] == 7'b0100000 && (instr[14:12] == 3'd0 || instr[14:12] == 3'd5))) begin
+                alu_op = {instr[30], instr[14:12]};
+                use_imm = 1'b0;
+                reg_write = 1'b1;
+            end else begin
+                illegal = 1'b1;
+            end
         end
         7'b0010011 : begin
             if(instr[14:12] == 3'b101) begin
