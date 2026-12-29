@@ -41,6 +41,10 @@ always_comb begin
                 illegal = 1'b1;
                 reg_write = 1'b0;
             end
+            if(instr[14:12] == 3'b101 && instr[31:25] != 7'b0000000 && instr[31:25] != 7'b0100000) begin
+                illegal = 1'b1;
+                reg_write = 1'b0;
+            end
         end
         default : illegal = 1'b1;
     endcase
