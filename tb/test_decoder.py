@@ -127,3 +127,42 @@ async def bad_branch_is_illegal(dut):
     await Timer(1, unit="ns")
     assert dut.illegal.value == 1, "bad branch should be illegal"
     assert dut.branch.value == 0, "bad branch must not branch"
+
+@cocotb.test()
+async def jal_works(dut):
+    dut.instr.value = 0xffdff0ef
+    await Timer(1, unit="ns")
+    assert dut.rd.value == 1
+    assert dut.alu_op.value == 0b0000
+    assert dut.use_imm.value == 1
+    assert dut.reg_write.value == 1
+    assert dut.mem_read.value == 0
+    assert dut.mem_write.value == 0
+    assert dut.branch.value == 0
+    assert dut.use_pc.value == 1
+    assert dut.jump.value == 1
+    assert dut.illegal.value == 0
+
+@cocotb.test()
+async def jalr_works(dut):
+    dut.instr.value = 0xff8280e7
+    await Timer(1, unit="ns")
+    assert dut.rs1.value == 5
+    assert dut.rd.value == 1
+    assert dut.alu_op.value == 0b0000
+    assert dut.use_imm.value == 1
+    assert dut.reg_write.value == 1
+    assert dut.mem_read.value == 0
+    assert dut.mem_write.value == 0
+    assert dut.branch.value == 0
+    assert dut.use_pc.value == 0
+    assert dut.jump.value == 1
+    assert dut.illegal.value == 0
+
+@cocotb.test()
+async def bad_jalr_is_illegal(dut):
+    dut.instr.value = 0xff8290e7
+    await Timer(1, unit="ns")
+    assert dut.illegal.value == 1, "bad jump should be illegal"
+    assert dut.reg_write.value == 0, "bad jump must not write register"
+    assert dut.jump.value == 0, "bad jump should not jump"
