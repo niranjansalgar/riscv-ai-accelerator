@@ -41,8 +41,8 @@ async def garbage_is_illegal(dut):
 async def mul_is_illegal(dut):
     dut.instr.value = 0x023102b3
     await Timer(1, unit="ns")
-    assert dut.illegal.value == 1, "should be illegal"
-    assert dut.reg_write.value == 0, "must not write a register"
+    assert dut.illegal.value == 1, "bad mul should be illegal"
+    assert dut.reg_write.value == 0, "bad mul must not write a register"
 
 @cocotb.test()
 async def bad_sub_is_illegal(dut):
@@ -56,14 +56,14 @@ async def bad_slli_is_illegal(dut):
     dut.instr.value = 0x02441413
     await Timer(1, unit="ns")
     assert dut.illegal.value == 1, "bad slli should be illegal"
-    assert dut.reg_write.value == 0, "bad sub must not write a register"
+    assert dut.reg_write.value == 0, "bad slli must not write a register"
 
 @cocotb.test()
 async def bad_srai_is_illegal(dut):
     dut.instr.value = 0x42445413
     await Timer(1, unit="ns")
     assert dut.illegal.value == 1, "bad srai should be illegal"
-    assert dut.reg_write.value == 0, "bad sub must not write a register"
+    assert dut.reg_write.value == 0, "bad srai must not write a register"
 
 @cocotb.test()
 async def lw_works(dut):
@@ -90,3 +90,18 @@ async def sw_works(dut):
     assert dut.mem_read.value == 0
     assert dut.mem_write.value == 1
     assert dut.illegal.value == 0
+
+@cocotb.test()
+async def bad_load_is_illegal(dut):
+    dut.instr.value = 0x00c23483
+    await Timer(1, unit="ns")
+    assert dut.illegal.value == 1, "bad lw should be illegal"
+    assert dut.reg_write.value == 0, "bad lw must not write a register"
+    assert dut.mem_read.value == 0, "bad lw must not read a memory"
+
+@cocotb.test()
+async def bad_store_is_illegal(dut):
+    dut.instr.value = 0x00943a23
+    await Timer(1, unit="ns")
+    assert dut.illegal.value == 1, "bad sw should be illegal"
+    assert dut.mem_write.value == 0, "bad sw must not write a memory"

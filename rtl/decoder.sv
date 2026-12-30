@@ -54,10 +54,19 @@ always_comb begin
             use_imm = 1'b1;
             reg_write = 1'b1;
             mem_read = 1'b1;
+            if(instr[14:12] == 3'b011 || instr[14:12] == 3'b110 || instr[14:12] == 3'b111) begin
+                illegal = 1'b1;
+                reg_write = 1'b0;
+                mem_read = 1'b0;
+            end
         end
         7'b0100011 : begin
             use_imm = 1'b1;
             mem_write = 1'b1;
+            if(instr[14:12] > 3'b010) begin
+                illegal = 1'b1;
+                mem_write = 1'b0;
+            end
         end
         default : illegal = 1'b1;
     endcase
