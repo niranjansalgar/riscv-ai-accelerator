@@ -105,3 +105,25 @@ async def bad_store_is_illegal(dut):
     await Timer(1, unit="ns")
     assert dut.illegal.value == 1, "bad sw should be illegal"
     assert dut.mem_write.value == 0, "bad sw must not write a memory"
+
+@cocotb.test()
+async def beq_works(dut):
+    dut.instr.value = 0xfe208ce3
+    await Timer(1, unit="ns")
+    assert dut.rs1.value == 1
+    assert dut.rs2.value == 2
+    assert dut.alu_op.value == 0b0000
+    assert dut.use_imm.value == 1
+    assert dut.reg_write.value == 0
+    assert dut.mem_read.value == 0
+    assert dut.mem_write.value == 0
+    assert dut.branch.value == 1
+    assert dut.use_pc.value == 1
+    assert dut.illegal.value == 0
+
+@cocotb.test()
+async def bad_branch_is_illegal(dut):
+    dut.instr.value = 0xfe20ace3
+    await Timer(1, unit="ns")
+    assert dut.illegal.value == 1, "bad branch should be illegal"
+    assert dut.branch.value == 0, "bad branch must not branch"
