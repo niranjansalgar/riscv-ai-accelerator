@@ -64,3 +64,29 @@ async def bad_srai_is_illegal(dut):
     await Timer(1, unit="ns")
     assert dut.illegal.value == 1, "bad srai should be illegal"
     assert dut.reg_write.value == 0, "bad sub must not write a register"
+
+@cocotb.test()
+async def lw_works(dut):
+    dut.instr.value = 0x00c22483
+    await Timer(1, unit="ns")
+    assert dut.rs1.value == 4
+    assert dut.rd.value == 9
+    assert dut.alu_op.value == 0b0000
+    assert dut.use_imm.value == 1
+    assert dut.reg_write.value == 1
+    assert dut.mem_read.value == 1
+    assert dut.mem_write.value == 0
+    assert dut.illegal.value == 0
+
+@cocotb.test()
+async def sw_works(dut):
+    dut.instr.value = 0x00942a23
+    await Timer(1, unit="ns")
+    assert dut.rs1.value == 8
+    assert dut.rs2.value == 9
+    assert dut.alu_op.value == 0b0000
+    assert dut.use_imm.value == 1
+    assert dut.reg_write.value == 0
+    assert dut.mem_read.value == 0
+    assert dut.mem_write.value == 1
+    assert dut.illegal.value == 0
