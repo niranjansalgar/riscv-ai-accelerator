@@ -12,6 +12,7 @@ module decoder
     output logic branch,
     output logic use_pc,
     output logic jump,
+    output logic imm_to_rd,
     output logic illegal
 );
 
@@ -29,6 +30,7 @@ always_comb begin
     branch = 1'b0;
     use_pc = 1'b0;
     jump = 1'b0;
+    imm_to_rd = 1'b0;
     case (instr[6:0])
         7'b0110011 : begin
             if (instr[31:25] == 7'd0 || (instr[31:25] == 7'b0100000 && (instr[14:12] == 3'd0 || instr[14:12] == 3'd5))) begin
@@ -97,6 +99,15 @@ always_comb begin
             end else begin
                 illegal = 1'b1;
             end
+        end
+        7'b0110111 : begin
+            reg_write = 1'b1;
+            imm_to_rd = 1'b1;
+        end
+        7'b0010111 : begin
+            reg_write = 1'b1;
+            use_imm = 1'b1;
+            use_pc = 1'b1;
         end
         default : illegal = 1'b1;
     endcase

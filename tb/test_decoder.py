@@ -166,3 +166,32 @@ async def bad_jalr_is_illegal(dut):
     assert dut.illegal.value == 1, "bad jump should be illegal"
     assert dut.reg_write.value == 0, "bad jump must not write register"
     assert dut.jump.value == 0, "bad jump should not jump"
+
+@cocotb.test()
+async def lui_works(dut):
+    dut.instr.value = 0x123452b7
+    await Timer(1, unit="ns")
+    assert dut.rd.value == 5
+    assert dut.reg_write.value == 1
+    assert dut.imm_to_rd.value == 1
+    assert dut.mem_read.value == 0
+    assert dut.mem_write.value == 0
+    assert dut.branch.value == 0
+    assert dut.jump.value == 0
+    assert dut.illegal.value == 0
+
+@cocotb.test()
+async def auipc_works(dut):
+    dut.instr.value = 0xfffff317
+    await Timer(1, unit="ns")
+    assert dut.rd.value == 6
+    assert dut.alu_op.value == 0b0000
+    assert dut.imm_to_rd.value == 0
+    assert dut.use_imm.value == 1
+    assert dut.reg_write.value == 1
+    assert dut.mem_read.value == 0
+    assert dut.mem_write.value == 0
+    assert dut.branch.value == 0
+    assert dut.use_pc.value == 1
+    assert dut.jump.value == 0
+    assert dut.illegal.value == 0
